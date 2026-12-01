@@ -167,7 +167,7 @@ const Login = ({ onSSOLogin }) => {
                             <ShieldCheck size={23} strokeWidth={2} />
                         </div>
 
-                        <h1>Admin Login</h1>
+                        <h1>App Login</h1>
 
                         <p>
                             Welcome back! Please sign in to continue.

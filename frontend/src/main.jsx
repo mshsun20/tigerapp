@@ -12,15 +12,15 @@ setupInterceptors(store);
 const appenv = import.meta.env.VITE_APP_ENV || "development"
 switch (appenv) {
   case "production":
-    document.title = "Shyam Sahayak (Admin Portal)";
+    document.title = "Tiger App";
     break;
 
   case "quality":
-    document.title = "Shyam Sahayak (Admin Portal)-QAS";
+    document.title = "Tiger App-QAS";
     break;
 
   case "development":
-    document.title = "Shyam Sahayak (Admin Portal)-DEV";
+    document.title = "Tiger App-DEV";
     break;
 }
 
