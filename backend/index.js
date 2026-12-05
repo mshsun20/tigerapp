@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import bodyParser from "body-parser";
 import env from "./config/env.js";
 import connectDB from "./config/dbcon.js";
+import { initializeKeycloak } from "./config/keycloak.js"; // Ensure Keycloak is initialized
 
 // scoket imports
 // import socketAuth from "./middlewares/socketAuth.middleware.js";
@@ -22,8 +23,12 @@ import connectDB from "./config/dbcon.js";
 // import { startKnowledgeBaseWorker } from "./services/knowledgeBaseAI/worker.service.js";
 // import { validateKnowledgeBaseAIConfig } from "./config/kbAI.config.js";
 
+// models imports
+import AuthSession from "./models/authSession.model.js";
+import OidcTransaction from "./models/oidcTransaction.model.js";
+
 // route imports
-// import authRouter from "./routes/auth.route.js";
+import authRouter from "./routes/auth.route.js";
 // import permissionRouter from "./routes/permission.route.js";
 // import apiClientRouter from "./routes/apiClient.route.js";
 // import accountRouter from "./routes/account.route.js";
@@ -31,6 +36,11 @@ import connectDB from "./config/dbcon.js";
 // import roleRouter from "./routes/role.route.js";
 
 
+// path resolution
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
 
 
 // environment origins
@@ -41,11 +51,7 @@ const allowedOrigins = [
     "http://65.2.193.121:8081"
 ]
 
-// path resolution
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const app = express();
+app.disable("x-powered-by");
 
 // Trust Apache proxy
 app.set("trust proxy", 1);
@@ -78,7 +84,7 @@ app.use(bodyParser.urlencoded({ extended: true, limit: "10000mb" }));
 app.use("/api/uploads", express.static(path.join(__dirname, "uploads")));
 
 // All routes
-// app.use("/api/auth", authRouter);
+app.use("/api/auth", authRouter);
 // app.use("/api/permissions", permissionRouter);
 // app.use("/api/api-clients", apiClientRouter);
 // app.use("/api/accounts", accountRouter);
@@ -168,9 +174,24 @@ const httpServer = http.createServer(app);
 -------------------------------------------------------------- */
 (async () => {
     try {
-        console.log("========== STARTING TIGERAPP ==========");
+        console.log("============================================");
+        console.log("STARTING TIGER-APP");
+        console.log("Environment:", env.nodeEnv);
+        console.log("============================================");
+
         // 1. Connect MongoDB
         await connectDB();
+
+        // 2. Initialize MongoDB models and indexes
+        await Promise.all([
+            AuthSession.init(),
+            OidcTransaction.init()
+        ]);
+
+        console.log("Authentication MongoDB models initialized.");
+
+        // 3. Initialize Keycloak OIDC discovery
+        await initializeKeycloak();
 
         // // 2. Validate Gemini and Knowledge Base settings
         // validateKnowledgeBaseAIConfig();
@@ -181,16 +202,18 @@ const httpServer = http.createServer(app);
         // // 5. Start Knowledge Base background worker
         // startKnowledgeBaseWorker();
 
-        // 6. Start HTTP and Socket.IO server
-        httpServer.listen(env.port, () => {
+        // 4. Start HTTP server
+        httpServer.listen(env.port, "127.0.0.1", () => {
             console.log("--------------------------------------------");
-            console.log("Tiger App API started successfully.");
+            console.log("Tiger-App started successfully.");
             console.log("Port:", env.port);
             console.log("Environment:", env.nodeEnv);
+            console.log("MongoDB:", env.dbName);
+            console.log("Keycloak OIDC: Ready");
             console.log("--------------------------------------------");
         });
     } catch (error) {
-        console.error("[APPLICATION STARTUP ERROR]", error);
+        console.error("[TIGER-APP STARTUP ERROR]", error.message);
         process.exit(1);
     }
 })();

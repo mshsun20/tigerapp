@@ -35,6 +35,12 @@ const requiredEnvVariables = [
     "CHALLENGE_EXP_PRD",
     "CHALLENGE_EXP_QAS",
     "CHALLENGE_EXP_DEV",
+    "KEYCLOAK_ISSUER",
+    "KEYCLOAK_CLIENT_ID",
+    "KEYCLOAK_CLIENT_SECRET",
+    "KEYCLOAK_CALLBACK_URL",
+    "SESSION_COOKIE_NAME",
+    "SESSION_ENCRYPTION_KEY",
     "ANTHROPIC_API_KEY",
     "CLAUDE_MODEL",
     "CLAUDE_MAX_TOKENS",
@@ -111,6 +117,31 @@ const challengeTokenExpiry = nodeEnv === "production"
 ? process.env.CHALLENGE_EXP_QAS
 : process.env.CHALLENGE_EXP_DEV;
 
+
+const sessionEncryptionKey = Buffer.from(process.env.SESSION_ENCRYPTION_KEY, "base64");
+
+if (sessionEncryptionKey.length !== 32) {
+    console.error("SESSION_ENCRYPTION_KEY must decode to exactly 32 bytes.");
+    process.exit(1);
+}
+
+if (nodeEnv === "production" && process.env.SESSION_COOKIE_SECURE !== "true") {
+    console.error("SESSION_COOKIE_SECURE must be true in production.");
+    process.exit(1);
+}
+
+const sessionTtlDays = Number(process.env.SESSION_TTL_DAYS || 7);
+const oidcTransactionTtlMinutes = Number(process.env.OIDC_TRANSACTION_TTL_MINUTES || 10);
+
+if (!Number.isInteger(sessionTtlDays) || sessionTtlDays < 1) {
+    throw new Error("SESSION_TTL_DAYS must be a positive integer.");
+}
+
+if (!Number.isInteger(oidcTransactionTtlMinutes) ||
+    oidcTransactionTtlMinutes < 1) {
+    throw new Error("OIDC_TRANSACTION_TTL_MINUTES must be a positive integer.");
+}
+
 const uploadCount = process.env.UPLD_COUNT
 ? parseInt(process.env.UPLD_COUNT) : 10
 
@@ -133,6 +164,22 @@ const env = {
     jwtAccess: jwtAccessSecret,
     jwtRefresh: jwtRefreshSecret,
     jwtChallenge: jwtChallengeSecret,
+
+    // Keycloak
+    keycloakIssuer: process.env.KEYCLOAK_ISSUER,
+    keycloakClientId: process.env.KEYCLOAK_CLIENT_ID,
+    keycloakClientSecret: process.env.KEYCLOAK_CLIENT_SECRET,
+    keycloakCallbackUrl: process.env.KEYCLOAK_CALLBACK_URL,
+    // Session
+    sessionCookieName: process.env.SESSION_COOKIE_NAME,
+    sessionEncryptionKey,
+    sessionTtlDays,
+    sessionCookieSecure: process.env.SESSION_COOKIE_SECURE === "true",
+    sessionCookieSameSite: process.env.SESSION_COOKIE_SAME_SITE || "lax",
+    // OIDC transaction
+    oidcTransactionTtlMinutes,
+    oidcBrowserCookieName: process.env.OIDC_BROWSER_COOKIE_NAME || "__Host-tigerapp.oidc",
+
     anthropicApiKey: process.env.ANTHROPIC_API_KEY,
     claudeModel: process.env.CLAUDE_MODEL || "claude-sonnet-5",
     claudeMaxTokens: process.env.CLAUDE_MAX_TOKENS ? parseInt(process.env.CLAUDE_MAX_TOKENS, 10) : 1000,
