@@ -84,10 +84,10 @@ const dbName = nodeEnv === "production"
 : process.env.DB_NAME_DEV;
 
 const dbUrl = nodeEnv === "production"
-? `${process.env.ONLN_DBURL_PRD}${dbName}`
+? `${process.env.ONLN_DBURL_PRD}`
 : nodeEnv === "quality"
-? `${process.env.ONLN_DBURL_QAS}${dbName}`
-: `${process.env.ONLN_DBURL_DEV}${dbName}`
+? `${process.env.ONLN_DBURL_QAS}`
+: `${process.env.ONLN_DBURL_DEV}`
 
 const jwtAccessSecret = process.env.JWT_ACCESS_SECRET;
 const jwtRefreshSecret = process.env.JWT_REFRESH_SECRET;

@@ -6,7 +6,7 @@ const connectDB = async () => {
     console.log(env.dbUrl);
     try {
         await mongoose.connect(env.dbUrl, {
-            dbName: env.dbName,
+            // dbName: env.dbName,
             // authSource: "admin",
             retryWrites: true,
             w: 'majority',

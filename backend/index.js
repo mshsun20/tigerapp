@@ -34,7 +34,12 @@ import connectDB from "./config/dbcon.js";
 
 
 // environment origins
-const allowedOrigins = [env.adminUrl, env.appUrl, "http://65.2.193.121:8081/admin", "http://65.2.193.121:8081"]
+const allowedOrigins = [
+    env.adminUrl,
+    env.appUrl,
+    "http://65.2.193.121:8081/admin",
+    "http://65.2.193.121:8081"
+]
 
 // path resolution
 const __filename = fileURLToPath(import.meta.url);
@@ -163,7 +168,7 @@ const httpServer = http.createServer(app);
 -------------------------------------------------------------- */
 (async () => {
     try {
-        console.log("========== STARTING SHYAM SAHAYAK ==========");
+        console.log("========== STARTING TIGERAPP ==========");
         // 1. Connect MongoDB
         await connectDB();
 

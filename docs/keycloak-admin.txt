@@ -1,0 +1,20 @@
+## Keycloak ADMIN ::=>>
+
+From windows cmd connect using SSH without opening remote tunnel:
+> ssh -N -L 127.0.0.1:8081:127.0.0.1:8081 root@192.168.96.21
+
+Then in client browser search using following address:
+URL: http://127.0.0.1:8081
+
+Then, put following Credentials:
+Username: tigerapp-superadmin
+Password: Smel@123
+
+
+
+
+
+## Keycloak Auth Realm Details ::=>>
+
+Open in client browser:
+URL: https://tigerapp.shyamgroup.com/auth/realms/SHYAMGROUP
