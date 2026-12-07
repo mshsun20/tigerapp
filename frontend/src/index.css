@@ -31,9 +31,10 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --mobile-screen-standard: 30rem;
+  --mobile-screen-standard: 100svw;
   --nv-top-height: 3.5rem;
   --nv-bottom-height: 4rem;
+  --sidebar-screen-standard: 10rem;
 
   @media (max-width: 1024px) {
     font-size: 16px;
