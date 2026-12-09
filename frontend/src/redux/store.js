@@ -1,5 +1,5 @@
-import { combineReducers, configureStore } from '@reduxjs/toolkit';
-import storageImport from 'redux-persist/lib/storage';
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import storageImport from "redux-persist/lib/storage";
 const storage = storageImport.default ?? storageImport;
 import {
     persistStore,
@@ -10,54 +10,69 @@ import {
     PERSIST,
     PURGE,
     REGISTER,
-} from 'redux-persist';
-import snackbarReducer from './slices/snackbarSlice';
-import authReducer from './slices/authSlice';
+} from "redux-persist";
+import snackbarReducer from "./slices/snackbarSlice";
+import authReducer from "./slices/authSlice";
 
+/*
+=========================================================
+REDUX PERSIST CONFIGURATION
+=========================================================
+*/
+// Only snackbar state is persisted.
+// Authentication must always be verified
+// against the backend session.
 const persistConfig = {
-    key: 'root',
+    key: "root",
     storage,
     whitelist: [
-        'snackbar',
+        "snackbar",
     ],
 };
 
-// console.log("Storage Object:", storage);
-// console.log("getItem:", storage?.getItem);
-
-const appReducer = combineReducers({
+/*
+=========================================================
+ROOT REDUCER
+=========================================================
+*/
+const rootReducer = combineReducers({
     auth: authReducer,
     snackbar: snackbarReducer,
 });
 
-const rootReducer = (state, action) => {
-    if (action.type === 'auth/logout/fulfilled') {
-        state = undefined;
-    }
-    return appReducer(state, action);
-};
+/*
+=========================================================
+PERSISTED REDUCER
+=========================================================
+*/
+const persistedReducer = persistReducer(persistConfig, rootReducer);
 
-const persistedReducer = persistReducer(
-    persistConfig,
-    rootReducer
-);
-
+/*
+=========================================================
+STORE
+=========================================================
+*/
 const store = configureStore({
     reducer: persistedReducer,
     middleware: (getDefaultMiddleware) => getDefaultMiddleware({
-        serializableCheck: {
-            ignoredActions: [
-                FLUSH,
-                REHYDRATE,
-                PAUSE,
-                PERSIST,
-                PURGE,
-                REGISTER,
-            ],
-        },
-    }),
+            serializableCheck: {
+                ignoredActions: [
+                    FLUSH,
+                    REHYDRATE,
+                    PAUSE,
+                    PERSIST,
+                    PURGE,
+                    REGISTER,
+                ],
+            },
+        }),
 });
 
+/*
+=========================================================
+PERSISTOR
+=========================================================
+*/
 export const persistor = persistStore(store);
 
 export default store;

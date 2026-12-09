@@ -1,146 +1,217 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axiosInstance from '../../config/axiosInstance';
+
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import axiosInstance from "../../config/axiosInstance";
+
+/*
+=========================================================
+INITIAL STATE
+=========================================================
+*/
 
 const initialState = {
     user: null,
-    // challenge: null,
     isAuthenticated: false,
-    loading: true,
-    // initialized: false,
+
+    // idle | checking | authenticated |
+    // unauthenticated | error
+    status: "idle",
+
+    logoutLoading: false,
     error: null,
 };
 
-export const login = createAsyncThunk('auth/login', async (credentials, thunkAPI) => {
-    try {
-        const data = await axiosInstance.post('/auth/login', credentials).then(res => res.data);
-        return data;
-    } catch (err) {
-        return thunkAPI.rejectWithValue(err.response?.data?.message || 'Login failed');
-    }
-});
+/*
+=========================================================
+CHECK EXISTING BROWSER SESSION
+GET /api/auth/session
+=========================================================
+*/
 
-// export const verify = createAsyncThunk('auth/verify', async (credentials, thunkAPI) => {
-//     try {
-//         const data = await axiosInstance.post('/auth/verify', credentials).then(res => res.data);
-//         return data;
-//     } catch (err) {
-//         return thunkAPI.rejectWithValue(err.response?.data?.message || 'Verification failed');
-//     }
-// });
+export const checkAuth = createAsyncThunk(
+    "auth/checkAuth",
 
-export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, thunkAPI) => {
-    try {
-        const data = await axiosInstance.get('/auth/session').then(res => res.data);
-        return data;
-    } catch (err) {
-        return thunkAPI.rejectWithValue(err.response?.data?.message || 'Not authenticated');
-    }
-});
+    async (_, thunkAPI) => {
+        try {
+            const response = await axiosInstance.get("/auth/session");
 
-export const logout = createAsyncThunk('auth/logout', async (_, thunkAPI) => {
-    try {
-        const data = await axiosInstance.post('/auth/logout').then(res => res.data);
-        return data;
-    } catch (err) {
-        return thunkAPI.rejectWithValue(err.response?.data?.message || 'Logout failed');
+            return response.data;
+
+        } catch (error) {
+            const status = error.response?.status;
+
+            // A 401 means there is no valid session.
+            // It is not a server/network failure.
+            if (status === 401) {
+                return {
+                    success: true,
+                    authenticated: false,
+                    user: null,
+                };
+            }
+
+            return thunkAPI.rejectWithValue({
+                message:
+                    error.response?.data?.message ||
+                    error.message ||
+                    "Unable to verify your session.",
+
+                status: status || null,
+            });
+        }
+    },
+
+    {
+        // Prevent duplicate requests, including the
+        // React StrictMode development effect cycle.
+        condition: (_, { getState }) => {
+            const status = getState().auth.status;
+
+            return status === "idle" || status === "error";
+        },
     }
-});
+);
+
+/*
+=========================================================
+LOGOUT
+POST /api/auth/logout
+=========================================================
+*/
+
+export const logout = createAsyncThunk(
+    "auth/logout",
+
+    async (_, thunkAPI) => {
+        try {
+            const response = await axiosInstance.post("/auth/logout");
+
+            const data = response.data;
+
+            if (!data?.success || !data?.logoutUrl) {
+                throw new Error(
+                    data?.message || "Unable to complete logout."
+                );
+            }
+
+            // Backend has already invalidated the
+            // application session and cleared cookies.
+            // Continue to Keycloak's logout endpoint.
+            window.location.assign(data.logoutUrl);
+
+            return data;
+
+        } catch (error) {
+            return thunkAPI.rejectWithValue(
+                error.response?.data?.message ||
+                error.message ||
+                "Logout failed."
+            );
+        }
+    }
+);
+
+/*
+=========================================================
+AUTH SLICE
+=========================================================
+*/
 
 const authSlice = createSlice({
-    name: 'auth',
+    name: "auth",
+
     initialState,
+
     reducers: {
         clearAuthState(state) {
             state.user = null;
-            // state.challenge = null;
             state.isAuthenticated = false;
-            state.loading = false;
-            // state.initialized = true;
+            state.status = "unauthenticated";
+            state.logoutLoading = false;
             state.error = null;
         },
-        // resetChallenge(state) {
-        //     state.challenge = null;
-        // }
+
+        resetAuthError(state) {
+            state.error = null;
+        },
     },
 
     extraReducers: (builder) => {
+
+        /*
+        ---------------------------------------------
+        SESSION CHECK
+        ---------------------------------------------
+        */
+
         builder
-        
-        //-----------------------------------
-        // LOGIN
-        //-----------------------------------
-        .addCase(login.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
+            .addCase(checkAuth.pending, (state) => {
+                state.status = "checking";
+                state.error = null;
+            })
 
-        .addCase(login.fulfilled, (state, action) => {
-            state.loading = false;
-            // state.challenge = true;
-            state.user = action.payload.data;
-            state.isAuthenticated = true;
-            state.error = null;
-        })
+            .addCase(checkAuth.fulfilled, (state, action) => {
+                const authenticated =
+                    action.payload?.authenticated === true &&
+                    Boolean(action.payload?.user);
 
-        .addCase(login.rejected, (state, action) => {
-            state.loading = false;
-            // state.challenge = null;
-            state.user = null;
-            state.isAuthenticated = false;
-            state.error = action.payload;
-        })
+                state.isAuthenticated = authenticated;
 
-        //-----------------------------------
-        // SESSION
-        //-----------------------------------
-        .addCase(checkAuth.pending, (state) => {
-            state.loading = true;
-        })
+                state.user = authenticated
+                    ? action.payload.user
+                    : null;
 
-        .addCase(checkAuth.fulfilled, (state, action) => {
-            state.loading = false;
-            // state.initialized = true;
-            state.isAuthenticated = true;
-            state.user = action.payload.data;
-            state.error = null;
-        })
+                state.status = authenticated
+                    ? "authenticated"
+                    : "unauthenticated";
 
-        .addCase(checkAuth.rejected, (state, action) => {
-            state.loading = false;
-            // state.initialized = true;
-            state.user = null;
-            // state.challenge = null;
-            state.isAuthenticated = false;
-            state.error = action.payload;
-        })
+                state.error = null;
+            })
 
-        //-----------------------------------
-        // LOGOUT
-        //-----------------------------------
-        .addCase(logout.fulfilled, (state) => {
-            state.user = null;
-            // state.challenge = null;
-            state.isAuthenticated = false;
-            state.loading = false;
-            // state.initialized = true;
-            state.error = null;
-        })
-        
-        .addCase(logout.rejected, (state) => {
-            state.user = null;
-            // state.challenge = null;
-            state.isAuthenticated = false;
-            state.loading = false;
-            // state.initialized = true;
-        });
+            .addCase(checkAuth.rejected, (state, action) => {
+                state.user = null;
+                state.isAuthenticated = false;
+                state.status = "error";
 
-    }
+                state.error =
+                    action.payload?.message ||
+                    action.error?.message ||
+                    "Unable to verify your session.";
+            });
 
+        /*
+        ---------------------------------------------
+        LOGOUT
+        ---------------------------------------------
+        */
+
+        builder
+            .addCase(logout.pending, (state) => {
+                state.logoutLoading = true;
+                state.error = null;
+            })
+
+            .addCase(logout.fulfilled, (state) => {
+                state.user = null;
+                state.isAuthenticated = false;
+                state.status = "unauthenticated";
+                state.logoutLoading = false;
+                state.error = null;
+            })
+
+            .addCase(logout.rejected, (state, action) => {
+                state.logoutLoading = false;
+
+                // Do not falsely mark the user as logged out
+                // when the backend logout request fails.
+                state.error =
+                    action.payload || "Logout failed.";
+            });
+    },
 });
 
 export const {
     clearAuthState,
-    // resetChallenge,
+    resetAuthError,
 } = authSlice.actions;
 
 export default authSlice.reducer;

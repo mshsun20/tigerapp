@@ -7,7 +7,7 @@ import store, { persistor } from './redux/store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { setupInterceptors } from './config/axiosInstance.js';
 
-setupInterceptors(store);
+setupInterceptors();
 
 const appenv = import.meta.env.VITE_APP_ENV || "development"
 switch (appenv) {
