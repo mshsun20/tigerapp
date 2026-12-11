@@ -1,205 +1,62 @@
-/* =========================================================
-   TIGER-APP CUSTOM KEYCLOAK LOGIN THEME
-   Brand: SEL Tiger
-   Primary: #f26625
-========================================================= */
-
-:root {
-    --tiger-primary: #f26625;
-    --tiger-primary-hover: #d9571d;
-    --tiger-text: #17212b;
-    --tiger-muted: #667085;
-}
-
-/* Background */
-
-html,
-body.login-pf {
-    min-height: 100%;
-}
-
-body.login-pf {
-    position: relative;
-    background: url("../img/login-wall.png") center center / cover no-repeat fixed !important;
-}
-
-/* Dark overlay */
-
-body.login-pf::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background: linear-gradient(135deg,
-            rgba(2, 12, 24, 0.72),
-            rgba(2, 12, 24, 0.42),
-            rgba(2, 12, 24, 0.82));
-}
-
-/* Main login container */
-
-.login-pf-page {
-    position: relative;
-    z-index: 1;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 16px;
-}
-
-/* Login card */
-
-.card-pf {
-    width: 100%;
-    max-width: 440px;
-    margin: 0 auto;
-    padding: 36px 32px !important;
-
-    background: rgba(255, 255, 255, 0.97) !important;
-
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 20px !important;
-
-    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3) !important;
-}
-
-/* Company branding */
-
-#kc-header {
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-#kc-header-wrapper {
-    width: 180px;
-    height: 70px;
-    margin: 0 auto;
-
-    background: url("../img/company-logo.png") center / contain no-repeat;
-
-    font-size: 0;
-    color: transparent;
-}
-
-/* Login title */
-
-#kc-page-title {
-    margin: 12px 0 24px;
-
-    color: var(--tiger-text);
-    font-size: 25px;
-    font-weight: 750;
-    text-align: center;
-}
-
-/* Form labels */
-
-#kc-form label,
-#kc-form-login label {
-    color: #344054;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-/* Input fields */
-
-#kc-form input[type="text"],
-#kc-form input[type="password"],
-#kc-form input[type="email"],
-#kc-form-login input[type="text"],
-#kc-form-login input[type="password"] {
-    width: 100%;
-    min-height: 46px;
-
-    padding: 10px 13px;
-
-    background: #ffffff;
-    border: 1px solid #d0d5dd;
-    border-radius: 9px;
-
-    color: var(--tiger-text);
-    font-size: 14px;
-
-    box-shadow: none;
-}
-
-#kc-form input:focus,
-#kc-form-login input:focus {
-    border-color: var(--tiger-primary);
-    outline: none;
-
-    box-shadow: 0 0 0 3px rgba(242, 102, 37, 0.13);
-}
-
-/* Sign-in button */
-
-#kc-login,
-#kc-form-buttons input[type="submit"] {
-    width: 100%;
-    min-height: 46px;
-
-    background: var(--tiger-primary) !important;
-    border: 0 !important;
-    border-radius: 9px !important;
-
-    color: #ffffff !important;
-    font-size: 14px;
-    font-weight: 700;
-
-    transition: background 150ms ease;
-}
-
-#kc-login:hover,
-#kc-form-buttons input[type="submit"]:hover {
-    background: var(--tiger-primary-hover) !important;
-}
-
-/* Links */
-
-.login-pf-page a {
-    color: var(--tiger-primary);
-}
-
-.login-pf-page a:hover {
-    color: var(--tiger-primary-hover);
-}
-
-/* Authentication errors */
-
-#input-error,
-.alert-error,
-.pf-v5-c-alert.pf-m-danger {
-    border-radius: 9px;
-}
-
-/* Footer */
-
-#kc-info {
-    margin-top: 20px;
-    color: var(--tiger-muted);
-    font-size: 11px;
-    text-align: center;
-}
-
-/* Mobile responsiveness */
-
-@media (max-width: 480px) {
-    .login-pf-page {
-        padding: 16px;
-    }
-
-    .card-pf {
-        padding: 27px 21px !important;
-        border-radius: 16px !important;
-    }
-
-    #kc-header-wrapper {
-        width: 150px;
-        height: 60px;
-    }
-
-    #kc-page-title {
-        font-size: 22px;
-    }
-}
+:root{color-scheme:light;--ta-orange:#f59e0b;--ta-orange-dark:#d97706;--ta-ink:#0f172a;--ta-muted:#64748b;--ta-border:#cbd5e1}
+*{box-sizing:border-box}
+html,body{width:100%;min-height:100%;margin:0}
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ta-ink);background:#020617}
+button,input{font:inherit}
+.ta-page{position:relative;isolation:isolate;display:flex;min-height:100vh;min-height:100svh;width:100%;align-items:stretch;justify-content:center;overflow-x:hidden;overflow-y:auto;padding:12px}
+.ta-background{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#020617}
+.ta-background>img{width:100%;height:100%;object-fit:cover;object-position:center}
+.ta-background-overlay{position:absolute;inset:0;background:rgba(2,6,23,.55)}
+.ta-background-gradient{position:absolute;inset:0;background:linear-gradient(135deg,rgba(2,6,23,.4),transparent 48%,rgba(2,6,23,.75))}
+.ta-content{width:100%;max-width:440px;min-height:calc(100svh - 24px);margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:8px 0}
+.ta-brand{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;flex-shrink:0}
+.ta-brand img{display:block;width:120px;height:auto;max-height:90px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(255,255,255,.12))}
+.ta-brand p{margin:5px 0 0;color:rgba(255,255,255,.88);font-size:10px;font-weight:700;letter-spacing:.2em}
+.ta-card{width:100%;min-width:0;flex-shrink:0;padding:clamp(18px,2.2vh,23px);border:1px solid rgba(255,255,255,.3);border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 24px 60px rgba(0,0,0,.3);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ta-card-heading{margin:0 0 17px;text-align:center}
+.ta-lock-icon{width:38px;height:38px;margin:0 auto 9px;display:grid;place-items:center;border-radius:12px;background:#fef3c7;color:#b45309}
+.ta-lock-icon svg{width:21px;height:21px}
+.ta-card-heading h1{margin:0;color:#0f172a;font-size:21px;font-weight:750;letter-spacing:-.025em;line-height:1.3}
+.ta-card-heading p{margin:5px 0 0;color:#64748b;font-size:12px;line-height:1.5}
+.ta-form{display:flex;flex-direction:column;gap:13px;width:100%;min-width:0}
+.ta-field{width:100%;min-width:0}
+.ta-field label{display:block;margin:0 0 5px;color:#334155;font-size:12px;font-weight:650}
+.ta-field input{display:block;width:100%;height:41px;min-width:0;padding:0 12px;border:1px solid var(--ta-border);border-radius:9px;outline:none;background:#fff;color:#0f172a;font-size:14px;transition:border-color .18s,box-shadow .18s}
+.ta-field input::placeholder{color:#94a3b8}
+.ta-field input:focus{border-color:var(--ta-orange);box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+.ta-field input[aria-invalid=true]{border-color:#ef4444}
+.ta-password-wrap{position:relative}
+.ta-password-wrap input{padding-right:46px}
+.ta-password-toggle{position:absolute;top:0;right:0;width:42px;height:41px;display:grid;place-items:center;border:0;border-radius:0 9px 9px 0;background:transparent;color:#64748b;cursor:pointer}
+.ta-password-toggle:hover{color:#b45309}
+.ta-password-toggle svg{width:18px;height:18px}
+.ta-eye-closed{display:none}
+.ta-password-toggle[aria-pressed=true] .ta-eye-open{display:none}
+.ta-password-toggle[aria-pressed=true] .ta-eye-closed{display:block}
+.ta-options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-top:-1px;font-size:12px}
+.ta-remember{display:inline-flex;align-items:center;gap:7px;color:#475569;cursor:pointer;user-select:none}
+.ta-remember input{width:14px;height:14px;margin:0;accent-color:#d97706}
+.ta-forgot,.ta-forgot-disabled{color:#a16207;font-size:12px;font-weight:650;text-decoration:none}
+.ta-forgot:hover{text-decoration:underline;color:#92400e}
+.ta-forgot-disabled{opacity:.65;cursor:help}
+.ta-submit{width:100%;height:41px;margin-top:2px;display:flex;align-items:center;justify-content:center;border:0;border-radius:9px;background:#d97706;color:white;font-size:14px;font-weight:750;box-shadow:0 5px 14px rgba(217,119,6,.2);cursor:pointer;transition:background .18s,transform .18s}
+.ta-submit:hover{background:#b45309}
+.ta-submit:active{transform:scale(.99)}
+.ta-submit:disabled{opacity:.65;cursor:wait}
+.ta-submit-loading{display:none}
+.ta-submit.ta-loading .ta-submit-label{display:none}
+.ta-submit.ta-loading .ta-submit-loading{display:inline}
+.ta-message{margin:0 0 13px;padding:9px 11px;border:1px solid;border-radius:8px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.ta-message-error{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+.ta-message-warning{border-color:#fde68a;background:#fffbeb;color:#92400e}
+.ta-message-success{border-color:#bbf7d0;background:#f0fdf4;color:#166534}
+.ta-message-info{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
+.ta-footer{width:100%;padding:2px 8px 0;text-align:center}
+.ta-footer-line{display:flex;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.88);font-size:10px;font-weight:600}
+.ta-footer-line svg{width:14px;height:14px;flex-shrink:0}
+.ta-footer p{margin:4px 0 0;color:rgba(255,255,255,.65);font-size:10px}
+@media(max-width:600px){.ta-page{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}.ta-content{min-height:calc(100svh - 24px);gap:10px}.ta-brand img{width:clamp(112px,30vw,130px)}.ta-card{padding:clamp(17px,5vw,22px)}.ta-background>img{object-position:center}.ta-background-overlay{background:rgba(2,6,23,.48)}}
+@media(max-width:359px){.ta-page{padding-left:10px;padding-right:10px}.ta-card{padding:16px 14px}.ta-form{gap:11px}.ta-card-heading{margin-bottom:14px}}
+@media(max-height:650px) and (orientation:portrait){.ta-content{justify-content:flex-start;padding-top:10px;padding-bottom:10px}.ta-brand img{width:105px;max-height:70px}.ta-card{padding:16px 19px}.ta-card-heading{margin-bottom:12px}.ta-lock-icon{width:34px;height:34px;margin-bottom:6px}.ta-form{gap:10px}.ta-field input,.ta-password-toggle{height:38px}.ta-footer{padding-top:0}}
+@media(max-height:500px) and (orientation:landscape){.ta-content{max-width:400px;justify-content:flex-start;gap:8px;padding-top:4px;padding-bottom:4px}.ta-brand img{width:76px;max-height:50px}.ta-brand p{font-size:9px;margin-top:2px}.ta-card{padding:12px 18px}.ta-card-heading{margin-bottom:9px}.ta-lock-icon{width:29px;height:29px;margin-bottom:4px}.ta-lock-icon svg{width:17px;height:17px}.ta-card-heading h1{font-size:18px}.ta-form{gap:8px}.ta-field input,.ta-password-toggle{height:35px}.ta-submit{height:36px}.ta-footer{padding-top:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
