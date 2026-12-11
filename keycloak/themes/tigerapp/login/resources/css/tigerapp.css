@@ -1,0 +1,205 @@
+/* =========================================================
+   TIGER-APP CUSTOM KEYCLOAK LOGIN THEME
+   Brand: SEL Tiger
+   Primary: #f26625
+========================================================= */
+
+:root {
+    --tiger-primary: #f26625;
+    --tiger-primary-hover: #d9571d;
+    --tiger-text: #17212b;
+    --tiger-muted: #667085;
+}
+
+/* Background */
+
+html,
+body.login-pf {
+    min-height: 100%;
+}
+
+body.login-pf {
+    position: relative;
+    background: url("../img/login-wall.png") center center / cover no-repeat fixed !important;
+}
+
+/* Dark overlay */
+
+body.login-pf::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(135deg,
+            rgba(2, 12, 24, 0.72),
+            rgba(2, 12, 24, 0.42),
+            rgba(2, 12, 24, 0.82));
+}
+
+/* Main login container */
+
+.login-pf-page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
+/* Login card */
+
+.card-pf {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 36px 32px !important;
+
+    background: rgba(255, 255, 255, 0.97) !important;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 20px !important;
+
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Company branding */
+
+#kc-header {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+#kc-header-wrapper {
+    width: 180px;
+    height: 70px;
+    margin: 0 auto;
+
+    background: url("../img/company-logo.png") center / contain no-repeat;
+
+    font-size: 0;
+    color: transparent;
+}
+
+/* Login title */
+
+#kc-page-title {
+    margin: 12px 0 24px;
+
+    color: var(--tiger-text);
+    font-size: 25px;
+    font-weight: 750;
+    text-align: center;
+}
+
+/* Form labels */
+
+#kc-form label,
+#kc-form-login label {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Input fields */
+
+#kc-form input[type="text"],
+#kc-form input[type="password"],
+#kc-form input[type="email"],
+#kc-form-login input[type="text"],
+#kc-form-login input[type="password"] {
+    width: 100%;
+    min-height: 46px;
+
+    padding: 10px 13px;
+
+    background: #ffffff;
+    border: 1px solid #d0d5dd;
+    border-radius: 9px;
+
+    color: var(--tiger-text);
+    font-size: 14px;
+
+    box-shadow: none;
+}
+
+#kc-form input:focus,
+#kc-form-login input:focus {
+    border-color: var(--tiger-primary);
+    outline: none;
+
+    box-shadow: 0 0 0 3px rgba(242, 102, 37, 0.13);
+}
+
+/* Sign-in button */
+
+#kc-login,
+#kc-form-buttons input[type="submit"] {
+    width: 100%;
+    min-height: 46px;
+
+    background: var(--tiger-primary) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 700;
+
+    transition: background 150ms ease;
+}
+
+#kc-login:hover,
+#kc-form-buttons input[type="submit"]:hover {
+    background: var(--tiger-primary-hover) !important;
+}
+
+/* Links */
+
+.login-pf-page a {
+    color: var(--tiger-primary);
+}
+
+.login-pf-page a:hover {
+    color: var(--tiger-primary-hover);
+}
+
+/* Authentication errors */
+
+#input-error,
+.alert-error,
+.pf-v5-c-alert.pf-m-danger {
+    border-radius: 9px;
+}
+
+/* Footer */
+
+#kc-info {
+    margin-top: 20px;
+    color: var(--tiger-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 480px) {
+    .login-pf-page {
+        padding: 16px;
+    }
+
+    .card-pf {
+        padding: 27px 21px !important;
+        border-radius: 16px !important;
+    }
+
+    #kc-header-wrapper {
+        width: 150px;
+        height: 60px;
+    }
+
+    #kc-page-title {
+        font-size: 22px;
+    }
+}

@@ -96,6 +96,8 @@ export const login = async (req, res) => {
                 redirect_uri: env.keycloakCallbackUrl,
                 response_type: "code",
                 scope: "openid profile email",
+                // Always display the Keycloak login screen
+                prompt: "login",
                 state,
                 nonce,
                 code_challenge: codeChallenge,

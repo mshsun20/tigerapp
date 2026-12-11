@@ -92,29 +92,90 @@ app.use("/api/auth", authRouter);
 // app.use("/api/roles", roleRouter);
 
 // UI Static Serving
-if (['quality', 'production'].includes(env.nodeEnv)) {    
-    // // =========================
-    // // 2. Admin UI
-    // // =========================
-    // const adminDistPath = path.join(__dirname, "..", "admin", "dist");
-    // // Serve Admin static assets
-    // app.use( "/admin", express.static(adminDistPath));
-    // // Admin SPA fallback
-    // app.get(/^\/admin(?:\/.*)?$/, (_, res) => {
-    //     res.sendFile(path.join(adminDistPath, "index.html"));
-    // });
-    
-    // =========================
-    // 1. User UI
-    // =========================
+// if (['quality', 'production'].includes(env.nodeEnv)) {    
+//     // // =========================
+//     // // 2. Admin UI
+//     // // =========================
+//     // const adminDistPath = path.join(__dirname, "..", "admin", "dist");
+//     // // Serve Admin static assets
+//     // app.use( "/admin", express.static(adminDistPath));
+//     // // Admin SPA fallback
+//     // app.get(/^\/admin(?:\/.*)?$/, (_, res) => {
+//     //     res.sendFile(path.join(adminDistPath, "index.html"));
+//     // });
+
+//     // =========================
+//     // 1. User UI
+//     // =========================
+//     const frontendDistPath = path.join(__dirname, "..", "frontend", "dist");
+//     // Serve User frontend static assets
+//     app.use(express.static(frontendDistPath));
+//     // User frontend SPA fallback
+//     app.get(/^\/(?!api|admin)(.*)$/, (_, res) => {
+//         res.sendFile(path.join(frontendDistPath, "index.html"));
+//     });
+// }
+
+
+// ==========================================================
+// FRONTEND PRODUCTION SERVING
+// ==========================================================
+
+if (["quality", "production"].includes(env.nodeEnv)) {
     const frontendDistPath = path.join(__dirname, "..", "frontend", "dist");
-    // Serve User frontend static assets
+    const frontendIndexPath = path.join(frontendDistPath, "index.html");
+
+    // ------------------------------------------------------
+    // ROOT URL AUTHENTICATION GATE
+    // ------------------------------------------------------
+    app.get("/", async (req, res, next) => {
+        try {
+            const sessionId = req.cookies?.[env.sessionCookieName];
+
+            // No application session
+            if (!sessionId) {
+                return res.redirect(302, "/api/auth/login");
+            }
+
+            // Validate MongoDB session
+            const session = await AuthSession.findOne({ sidHash: hashValue(sessionId), expiresAt: { $gt: new Date() } }).select("_id");
+
+            // Invalid or expired session
+            if (!session) {
+                res.clearCookie(
+                    env.sessionCookieName,
+                    {
+                        httpOnly: true,
+                        secure: env.sessionCookieSecure,
+                        sameSite: env.sessionCookieSameSite,
+                        path: "/"
+                    }
+                );
+
+                return res.redirect(302, "/api/auth/login");
+            }
+
+            // Valid session: serve Tiger-App
+            return res.sendFile(frontendIndexPath);
+        } catch (error) {
+            console.error("[ROOT SESSION VALIDATION ERROR]", error.message);
+            return next(error);
+        }
+    });
+
+    // ------------------------------------------------------
+    // STATIC FRONTEND ASSETS
+    // ------------------------------------------------------
     app.use(express.static(frontendDistPath));
-    // User frontend SPA fallback
+
+    // ------------------------------------------------------
+    // REACT ROUTER FALLBACK
+    // ------------------------------------------------------
     app.get(/^\/(?!api|admin)(.*)$/, (_, res) => {
-        res.sendFile(path.join(frontendDistPath, "index.html"));
+        res.sendFile(frontendIndexPath);
     });
 }
+
 
 // ping
 app.get("/api", (req, res) => {
