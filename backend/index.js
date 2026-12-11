@@ -9,6 +9,7 @@ import bodyParser from "body-parser";
 import env from "./config/env.js";
 import connectDB from "./config/dbcon.js";
 import { initializeKeycloak } from "./config/keycloak.js"; // Ensure Keycloak is initialized
+import { hashValue } from "./utils/sessionCrypto.js";
 
 // scoket imports
 // import socketAuth from "./middlewares/socketAuth.middleware.js";
